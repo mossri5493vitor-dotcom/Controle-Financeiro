@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Controle Financeiro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2d2a4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanças">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;background:#2d2a4a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#2d2a4a;padding-top:env(safe-area-inset-top)}
+  .box{max-width:380px;margin:0 auto;padding:max(40px,env(safe-area-inset-top)) 22px 22px}
+  .card{background:#fff;color:#222;border-radius:16px;padding:20px;margin-top:24px}
+  h1{font-size:22px;margin:0;text-align:center} p{font-size:14px;color:#555;line-height:1.4}
+  input{width:100%;box-sizing:border-box;padding:13px;font-size:16px;border:1px solid #ccc;border-radius:10px}
+  button{width:100%;padding:14px;margin-top:12px;font-size:16px;font-weight:700;border:0;border-radius:10px;background:#5B3FA6;color:#fff}
+  .erro{color:#c62828;font-size:13px;min-height:18px;margin-top:6px}
+  .topo{text-align:center;font-size:48px;margin-top:20px}
+</style>
+</head>
+<body>
+<!-- Se preferir, escreva o link do seu app aqui e a tela de configuração não aparece mais. -->
+<script>var LINK_FIXO = '';</script>
+
+<div id="config" class="box" style="display:none">
+  <div class="topo">💰</div>
+  <h1>Controle Financeiro</h1>
+  <div class="card">
+    <p>Cole o link do seu app (o endereço que termina em <b>/exec</b>). Isso é feito só uma vez neste aparelho.</p>
+    <input id="link" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <div class="erro" id="erro"></div>
+    <button id="salvar">Abrir o app</button>
+  </div>
+</div>
+<iframe id="app" style="display:none" title="Controle Financeiro" allow="clipboard-write; fullscreen"></iframe>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function lerLink() { try { return LINK_FIXO || localStorage.getItem('cf_link') || ''; } catch (e) { return LINK_FIXO; } }
+  function valido(u) { return /^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[\w-]+\/(exec|dev)(\?.*)?$/.test(u); }
+  function abrir(u) { $('config').style.display = 'none'; var f = $('app'); f.style.display = 'block'; if (f.src !== u) f.src = u; }
+  function configurar() { $('app').style.display = 'none'; $('config').style.display = 'block'; }
+
+  $('salvar').onclick = function () {
+    var u = $('link').value.trim();
+    if (!valido(u)) { $('erro').textContent = 'Esse link não parece o do app. Ele deve começar com https://script.google.com/macros/s/ e terminar em /exec.'; return; }
+    try { localStorage.setItem('cf_link', u); } catch (e) {}
+    abrir(u);
+  };
+  // abrir esta página com ?trocar=1 permite informar outro link
+  var u = lerLink();
+  if (u && valido(u) && location.search.indexOf('trocar') < 0) abrir(u); else configurar();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
